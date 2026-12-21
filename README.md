@@ -1,0 +1,88 @@
+# Codex Windows PowerShell Survival Kit
+
+一套给 Codex 在 Windows 上使用的 PowerShell 排障与命令速查，重点解决：
+
+- Codex 自带 `pwsh.exe` 在当前 Windows 版本上启动即崩；
+- Codex 直接使用 `powershell.exe` 作为 shell 时不稳定；
+- PowerShell 子进程继承异常 `PATHEXT`，导致 `git`、`node`、`python` 等裸命令找不到；
+- 中文文本通过 PowerShell 命令行参数时乱码；
+- 内置 OpenSSH、Docker daemon、GitHub CLI 登录等常见环境问题。
+
+本次实测环境：
+
+- Windows 11 专业版 21H2，Build `22000.1696`
+- 系统自带 Windows PowerShell `5.1.22000.1335`
+- Codex 自带 PowerShell `7.7.0`
+
+## 结论
+
+| 场景 | 推荐 |
+|---|---|
+| 普通文件、目录、环境变量、批处理 | `cmd.exe` |
+| POSIX 管道、文本处理、grep/sed 风格命令 | Git Bash |
+| 必须执行 PowerShell | Windows PowerShell 5.1 + `.ps1` 脚本 |
+| PowerShell 7 | 避免调用 Codex 自带 `pwsh.exe` |
+| 中文输入输出 | UTF-8 BOM 的 `.ps1`，或 Git Bash + `PYTHONUTF8=1` |
+| 在 PowerShell 里调用工具 | 绝对路径，或先经 `cmd.exe` 调起 |
+
+内置 `pwsh.exe` 的典型故障：
+
+```text
+Fatal error.
+Your Windows doesn't fully support CET. Please install all available Windows updates.
+```
+
+退出码：`2148734214` (`0x80131506`)。
+
+## 快速使用
+
+### 1. 安装 skill
+
+把本仓库的 [`SKILL.md`](./SKILL.md) 复制到：
+
+```text
+%USERPROFILE%\.codex\skills\codex-windows-powershell\SKILL.md
+```
+
+如果希望每个项目、每次新会话都强制参考它，把 [`AGENTS.example.md`](./AGENTS.example.md) 的内容复制到：
+
+```text
+%USERPROFILE%\.codex\AGENTS.md
+```
+
+### 2. 运行环境探针
+
+```bat
+scripts\probe.cmd
+```
+
+### 3. 通过 cmd 调 Windows PowerShell 5.1
+
+```bat
+scripts\run_ps.cmd -NoProfile -Command "Write-Output PS_OK"
+```
+
+或者直接执行脚本文件：
+
+```bat
+C:\Windows\System32\cmd.exe /d /c "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\path\to\script.ps1"
+```
+
+完整说明见 [`docs/powershell-guide.md`](./docs/powershell-guide.md)。
+
+## 最小避坑规则
+
+1. 不要把 Codex 的 `shell` 参数设为 `powershell.exe` 或 `pwsh.exe`。
+2. 不要直接调用 Codex 缓存目录里的 `pwsh.exe`。
+3. 需要 PowerShell 时，用系统路径：
+
+   ```text
+   C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+   ```
+
+4. 中文内容放进 UTF-8 BOM 的 `.ps1` 文件，不要直接塞进 PowerShell 命令行参数。
+5. 在 PowerShell 里调用第三方工具时，优先使用绝对路径。
+
+## 许可
+
+本仓库未附带许可证；如需再分发或商用，请先确认使用条款。

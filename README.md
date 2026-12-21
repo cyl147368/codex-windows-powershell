@@ -1,6 +1,6 @@
-# Codex Windows PowerShell Survival Kit
+# Codex / Claude Windows PowerShell Survival Kit
 
-一套给 Codex 在 Windows 上使用的 PowerShell 排障与命令速查，重点解决：
+一套给 Codex 和 Claude Code 在 Windows 上使用的 PowerShell 排障与命令速查，重点解决：
 
 - Codex 自带 `pwsh.exe` 在当前 Windows 版本上启动即崩；
 - Codex 直接使用 `powershell.exe` 作为 shell 时不稳定；
@@ -36,6 +36,8 @@ Your Windows doesn't fully support CET. Please install all available Windows upd
 
 ## 快速使用
 
+### Codex
+
 ### 1. 安装 skill
 
 把本仓库的 [`SKILL.md`](./SKILL.md) 复制到：
@@ -50,13 +52,29 @@ Your Windows doesn't fully support CET. Please install all available Windows upd
 %USERPROFILE%\.codex\AGENTS.md
 ```
 
-### 2. 运行环境探针
+### Claude Code
+
+把 Claude 兼容版 skill 复制到：
+
+```text
+%USERPROFILE%\.claude\skills\windows-powershell-safe\SKILL.md
+```
+
+文件在仓库中的位置：
+
+```text
+claude-code\windows-powershell-safe\SKILL.md
+```
+
+Claude Code 在 Windows 上通常使用 Git Bash，因此日常命令优先用 POSIX 语法；只有 WMI、注册表、服务、COM 等 Windows 专属任务才需要转 Windows PowerShell 5.1。
+
+### 运行环境探针
 
 ```bat
 scripts\probe.cmd
 ```
 
-### 3. 通过 cmd 调 Windows PowerShell 5.1
+### 通过 cmd 调 Windows PowerShell 5.1
 
 ```bat
 scripts\run_ps.cmd -NoProfile -Command "Write-Output PS_OK"

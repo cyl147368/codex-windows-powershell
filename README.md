@@ -6,6 +6,8 @@
 - Codex 直接使用 `powershell.exe` 作为 shell 时不稳定；
 - PowerShell 子进程继承异常 `PATHEXT`，导致 `git`、`node`、`python` 等裸命令找不到；
 - 中文文本通过 PowerShell 命令行参数时乱码；
+- Codex `exec_command` 的 `cmd.exe` 模式里，双引号会被转义成字面量 `\"`，嵌套 `cmd /d /c`、`python -c "..."`、`rg "a|b"` 会失败；
+- 误用 `C:\Windows\System32\bash.exe` 会落到 WSL 存根并报 `execvpe(/bin/bash)`；
 - 内置 OpenSSH、Docker daemon、GitHub CLI 登录等常见环境问题。
 
 本次实测环境：
@@ -76,15 +78,19 @@ scripts\probe.cmd
 
 ### 通过 cmd 调 Windows PowerShell 5.1
 
-```bat
-scripts\run_ps.cmd -NoProfile -Command "Write-Output PS_OK"
-```
-
-或者直接执行脚本文件：
+普通终端里可以：
 
 ```bat
-C:\Windows\System32\cmd.exe /d /c "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\path\to\script.ps1"
+scripts\run_ps.cmd -File work\task.ps1
 ```
+
+也可以直接执行脚本文件：
+
+```text
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File work\task.ps1
+```
+
+如果在 Codex 工具里已经用了 `shell: "cmd.exe"`，不要再套一层 `cmd.exe /d /c "..."`，也不要在 `cmd` 字符串里放双引号；把复杂命令写进 `work\task.cmd` / `.sh` / `.py` / `.ps1`，再用无引号的短路径调用。
 
 完整说明见 [`docs/powershell-guide.md`](./docs/powershell-guide.md)。
 
@@ -100,6 +106,9 @@ C:\Windows\System32\cmd.exe /d /c "C:\Windows\System32\WindowsPowerShell\v1.0\po
 
 4. 中文内容放进 UTF-8 BOM 的 `.ps1` 文件，不要直接塞进 PowerShell 命令行参数。
 5. 在 PowerShell 里调用第三方工具时，优先使用绝对路径。
+6. `exec_command` + `shell: "cmd.exe"` 时，工具本身已经包了一层 `cmd /c`；不要写双引号、不要再套 `cmd /d /c`。复杂逻辑写成 `work\task.*` 脚本文件，无引号调用。
+7. 不要用 `C:\Windows\System32\bash.exe`；Git Bash 的路径是 `D:\software\Git\bin\bash.exe`。
+8. `rg` 退出码为 1 且没有输出通常只是“没匹配到”，不是 shell 执行失败。
 
 ## 许可
 

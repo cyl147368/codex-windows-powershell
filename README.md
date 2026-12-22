@@ -8,6 +8,7 @@
 - 中文文本通过 PowerShell 命令行参数时乱码；
 - Codex `exec_command` 的 `cmd.exe` 模式里，双引号会被转义成字面量 `\"`，嵌套 `cmd /d /c`、`python -c "..."`、`rg "a|b"` 会失败；
 - 误用 `C:\Windows\System32\bash.exe` 会落到 WSL 存根并报 `execvpe(/bin/bash)`；
+- Windows 生成的 CRLF `.sh` 发给远端 Linux `bash -s` 后每行末尾带 CR，导致 `set: +CR`、`head: invalid number of lines: 120CR` 等连锁失败；
 - 内置 OpenSSH、Docker daemon、GitHub CLI 登录等常见环境问题。
 
 本次实测环境：

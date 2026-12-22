@@ -16,6 +16,7 @@ Practical shell rules for this Windows 11 host. The most important distinction: 
 
 ## Critical rules
 
+- When a `.sh` file generated on Windows is sent to remote Linux via `bash -s`, force LF line endings. CRLF produces `set: +CR`, `head: invalid number of lines: 120CR`, and `sed: cant read fileCR`. Trust the remote marker `<<<RESULT_END:N>>>` over the local Python exit code.
 1. Do not call PowerShell 7 if it fails at startup with:
 
    ```text

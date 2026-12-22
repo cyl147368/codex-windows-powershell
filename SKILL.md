@@ -19,6 +19,8 @@ Last verified: 2026-12-22 (exec_command + cmd quoting behavior).
 6. Never pass Chinese or other non-ASCII text as Windows PowerShell command-line arguments. Write non-ASCII text into a UTF-8-with-BOM `.ps1` file, or use Git Bash with `PYTHONUTF8=1`.
 7. When calling `exec_command` with `shell: "cmd.exe"`, the runner already wraps the command in `cmd.exe /c`. Do not add another `cmd.exe /d /c`, and do not put double quotes in the `cmd` string: quotes arrive as literal `\"` or `"` and break argument grouping. Put complex commands in a short ASCII-named script file and invoke it unquoted.
 8. Never invoke `C:\Windows\System32\bash.exe`; it is the WSL stub and fails with `execvpe(/bin/bash): No such file or directory`.
+9. When a `.sh` file generated on Windows is sent to remote Linux via `bash -s`, force LF line endings. CRLF causes `set: +CR`, `head: invalid number of lines: 120CR`, `sed: cant read fileCR`, and paths with trailing CR. Write with `newline="\n"` or normalize `b"\r\n"` to `b"\n"` before sending.
+10. Trust the remote marker `<<<RESULT_END:N>>>` over the local Python exit code when a wrapper only streams socket output.
 
 ## Why each fallback is needed
 
